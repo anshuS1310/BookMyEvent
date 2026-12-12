@@ -77,7 +77,7 @@ All commands below run from the repository root. The examples use PowerShell. Ke
 
 ### Production admin creation
 
-Do not use the demo seed in production. After migration, set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` for the seed process and run `pnpm db:seed:admin`. The script accepts a new admin only and does not overwrite an existing account. For hosted PostgreSQL, set `DIRECT_DATABASE_URL` to its direct connection URL for migrations and seeding, and use a pooled `DATABASE_URL` for application requests. Keep both URLs and the admin password private.
+Do not use the demo seed in production. After migration, set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` for the seed process and run `pnpm db:seed:admin`. The script accepts a new admin only and does not overwrite an existing account. For hosted PostgreSQL, use its direct connection URL for migrations and seeding, and a pooled `DATABASE_URL` for application requests. Set `DIRECT_DATABASE_URL` manually or use Neon's `DATABASE_URL_UNPOOLED` value supplied by the Neon CLI. Keep both URLs and the admin password private.
 
 ## Deploy on Vercel
 

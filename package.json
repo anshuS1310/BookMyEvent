@@ -21,5 +21,9 @@
   "devDependencies": {
     "@types/node": "^24.0.0",
     "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.20",
+    "@neon/env": "^2.1.23"
   }
 }

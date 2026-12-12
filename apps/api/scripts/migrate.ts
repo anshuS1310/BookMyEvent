@@ -7,7 +7,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const environment = getEnvironment();
 
 await runner({
-  databaseUrl: environment.DIRECT_DATABASE_URL ?? environment.DATABASE_URL,
+  databaseUrl: environment.DIRECT_DATABASE_URL ?? environment.DATABASE_URL_UNPOOLED ?? environment.DATABASE_URL,
   dir: resolve(here, '../migrations'),
   migrationsTable: 'pgmigrations',
   direction: 'up',

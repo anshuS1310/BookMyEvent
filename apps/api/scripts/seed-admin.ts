@@ -11,7 +11,7 @@ if (!name || !email || !password || password.length < 8) {
 }
 
 const passwordHash = await hash(password, { algorithm: Algorithm.Argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 });
-const pool = createPool(environment.DIRECT_DATABASE_URL ?? environment.DATABASE_URL);
+const pool = createPool(environment.DIRECT_DATABASE_URL ?? environment.DATABASE_URL_UNPOOLED ?? environment.DATABASE_URL);
 try {
   await pool.query(
     `INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, 'admin')

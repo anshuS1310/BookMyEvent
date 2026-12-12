@@ -46,7 +46,7 @@ All PowerShell commands below run from `E:\EVC`. Never paste database URLs, pass
 ## 2. Create the hosted database
 
 1. Sign in to [Neon Console](https://console.neon.tech/) and create a project such as `evc-production`. Choose **AWS Asia Pacific 1 (Singapore)** if your audience is near India. The Vercel API should run in the matching **Singapore (`sin1`)** region. If you choose another Neon region, set Vercel Functions to the nearest matching region instead.
-2. In the Neon project, click **Connect**. Select the production branch, database, and role. Copy the **direct** PostgreSQL URL (connection pooling **off**) to your private local `.env` as `DIRECT_DATABASE_URL`. Then turn connection pooling **on** and copy the **pooled** URL for Vercel's `DATABASE_URL`. The pooled host contains `-pooler`. Both URLs need TLS as supplied by Neon.
+2. In the Neon project, click **Connect**. Select the production branch, database, and role. Copy the **direct** PostgreSQL URL (connection pooling **off**) to your private local `.env` as `DIRECT_DATABASE_URL` (or use Neon's `DATABASE_URL_UNPOOLED` value supplied by the Neon CLI). Then turn connection pooling **on** and copy the **pooled** URL for Vercel's `DATABASE_URL`. The pooled host contains `-pooler`. Both URLs need TLS as supplied by Neon.
 3. Keep the existing local `DATABASE_URL` and `TEST_DATABASE_URL` in `.env` unchanged if you still use the Docker databases. Do not replace the test database URL with Neon. Do not commit `.env`.
 4. Add these temporary values to the same private `.env` file for the first administrator:
 
@@ -64,7 +64,7 @@ All PowerShell commands below run from `E:\EVC`. Never paste database URLs, pass
    pnpm db:seed:admin
    ```
 
-   The scripts use `DIRECT_DATABASE_URL` when it is present. The admin seed never changes an existing account with the same email. After it succeeds, remove `ADMIN_PASSWORD` from `.env`; keep the direct URL in a secure place for future migrations. **Never run `pnpm db:seed:demo` against the hosted production database.**
+   The scripts use `DIRECT_DATABASE_URL` or Neon's `DATABASE_URL_UNPOOLED` when present. The admin seed never changes an existing account with the same email. After it succeeds, remove `ADMIN_PASSWORD` from `.env`; keep the direct URL in a secure place for future migrations. **Never run `pnpm db:seed:demo` against the hosted production database.**
 
 ## 3. Import one Vercel project
 

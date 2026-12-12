@@ -10,6 +10,7 @@ const schema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   DATABASE_URL: z.url(),
   DIRECT_DATABASE_URL: z.url().optional(),
+  DATABASE_URL_UNPOOLED: z.url().optional(),
   TEST_DATABASE_URL: z.url().optional(),
   JWT_SECRET: z.string().min(32),
   CORS_ORIGIN: z.url().optional(),
