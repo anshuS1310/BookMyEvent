@@ -1,0 +1,24 @@
+{
+  "name": "evc-event-counter",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.17.0",
+  "engines": {
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @evc/api --filter @evc/web dev",
+    "start": "pnpm --filter @evc/api start",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "test:e2e": "pnpm --filter @evc/web test:e2e",
+    "db:migrate": "pnpm --filter @evc/api db:migrate",
+    "db:seed:demo": "pnpm --filter @evc/api db:seed:demo",
+    "db:seed:admin": "pnpm --filter @evc/api db:seed:admin"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "7.0.2"
+  }
+}

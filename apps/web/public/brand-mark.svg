@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 224" role="img" aria-labelledby="title">
+  <title id="title">EVC event ticket and counter</title>
+  <defs>
+    <linearGradient id="tile" x1="16" y1="16" x2="208" y2="208" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#51458a"/>
+      <stop offset="1" stop-color="#27223f"/>
+    </linearGradient>
+    <linearGradient id="count" x1="69" y1="131" x2="137" y2="78" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8175ed"/>
+      <stop offset=".58" stop-color="#a48cf2"/>
+      <stop offset="1" stop-color="#f18b79"/>
+    </linearGradient>
+  </defs>
+  <rect width="224" height="224" rx="46" fill="url(#tile)"/>
+  <circle cx="187" cy="39" r="36" fill="#ffb49a" opacity=".16"/>
+  <circle cx="31" cy="187" r="43" fill="#a692f0" opacity=".14"/>
+  <g transform="rotate(-14 112 112)">
+    <path d="M47 62h130a9 9 0 0 1 9 9v20c-10 0-18 8-18 18s8 18 18 18v20a9 9 0 0 1-9 9H47a9 9 0 0 1-9-9v-20c10 0 18-8 18-18s-8-18-18-18V71a9 9 0 0 1 9-9Z" fill="#fff8eb"/>
+    <path d="M147 76v66" stroke="#d9c9e7" stroke-width="4" stroke-linecap="round" stroke-dasharray="5 8"/>
+    <path d="M73 127V110a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v17a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5Zm21 0V94a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v33a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5Zm21 0V82a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v45a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5Z" fill="url(#count)"/>
+    <circle cx="163" cy="90" r="6" fill="#f18b79"/>
+    <circle cx="163" cy="109" r="6" fill="#806fe4"/>
+    <circle cx="163" cy="128" r="6" fill="#b7a5ed"/>
+  </g>
+  <path d="m175 37 3.5 8.5L187 49l-8.5 3.5L175 61l-3.5-8.5L163 49l8.5-3.5Z" fill="#ffb299"/>
+</svg>

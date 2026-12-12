@@ -1,0 +1,62 @@
+name: EVC checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ['15', '18']
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres }}
+        env:
+          POSTGRES_USER: evc
+          POSTGRES_PASSWORD: evc-ci-password
+          POSTGRES_DB: evc
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U evc -d evc"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://evc:evc-ci-password@127.0.0.1:5432/evc
+      TEST_DATABASE_URL: postgresql://evc:evc-ci-password@127.0.0.1:5432/evc_test
+      JWT_SECRET: ci-only-jwt-secret-at-least-thirty-two-characters
+      CORS_ORIGIN: http://127.0.0.1:5173
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.17.0
+          run_install: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: psql "$DATABASE_URL" -c 'CREATE DATABASE evc_test'
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm --filter @evc/api test:coverage
+      - run: pnpm --filter @evc/web test
+      - name: Browser flow
+        if: matrix.postgres == '15'
+        run: |
+          pnpm db:migrate
+          pnpm db:seed:demo
+          pnpm --filter @evc/web exec playwright install --with-deps chromium
+          pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure() && matrix.postgres == '15'
+        with:
+          name: playwright-results
+          path: apps/web/test-results

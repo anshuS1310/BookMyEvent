@@ -1,0 +1,303 @@
+openapi: 3.1.0
+info:
+  title: EVC Event Counter API
+  version: 1.0.0
+  description: PostgreSQL-backed event discovery, administration, and ticket booking.
+servers:
+  - url: http://127.0.0.1:4000
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      required: [error, requestId]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, example: INSUFFICIENT_SEATS }
+            message: { type: string }
+            details: { type: array, items: { type: object } }
+        requestId: { type: string, format: uuid }
+    User:
+      type: object
+      required: [id, name, email, role]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string, format: email }
+        role: { type: string, enum: [user, admin] }
+    EventInput:
+      type: object
+      additionalProperties: false
+      required: [eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable]
+      properties:
+        eventCode: { type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9-]{2,31}$' }
+        name: { type: string, minLength: 1, maxLength: 200 }
+        venue: { type: string, minLength: 1, maxLength: 200 }
+        category: { type: string, enum: [concert, conference, sports, theatre, other] }
+        dateTime: { type: string, format: date-time, description: 'Offsetless values are interpreted as UTC.' }
+        ticketPrice:
+          oneOf:
+            - { type: number, minimum: 0, maximum: 1000000, multipleOf: 0.01 }
+            - { type: string, pattern: '^\d+(\.\d{1,2})?$' }
+        seatsAvailable: { type: integer, minimum: 1, maximum: 1000000 }
+    EventUpdateInput:
+      type: object
+      additionalProperties: false
+      required: [eventCode, name, venue, category, dateTime, ticketPrice]
+      description: 'Known read-only fields from an Event response may also be supplied and are ignored. Unknown fields are rejected.'
+      properties:
+        eventCode: { type: string }
+        name: { type: string }
+        venue: { type: string }
+        category: { type: string, enum: [concert, conference, sports, theatre, other] }
+        dateTime: { type: string, format: date-time }
+        ticketPrice: { oneOf: [{ type: number }, { type: string }] }
+        seatsAvailable: { type: integer, description: 'Read-only; mismatches produce a warning.' }
+        totalSeats: { type: integer, description: 'Read-only; mismatches produce a warning.' }
+        id: { type: string, format: uuid }
+        status: { type: string }
+        currency: { type: string }
+        hasStarted: { type: boolean }
+        canBook: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    Event:
+      type: object
+      required: [id, eventCode, name, venue, category, dateTime, ticketPrice, currency, totalSeats, seatsAvailable, status, hasStarted, canBook, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        eventCode: { type: string }
+        name: { type: string }
+        venue: { type: string }
+        category: { type: string, enum: [concert, conference, sports, theatre, other] }
+        dateTime: { type: string, format: date-time }
+        ticketPrice: { type: number }
+        currency: { type: string, const: INR }
+        totalSeats: { type: integer }
+        seatsAvailable: { type: integer }
+        status: { type: string, enum: [scheduled, cancelled] }
+        hasStarted: { type: boolean }
+        canBook: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    Booking:
+      type: object
+      required: [id, eventId, originalEventId, event, currentEvent, eventRemoved, detailsChanged, tickets, ticketPrice, totalPrice, currency, status, bookedAt, cancelledAt, cancellationReason, canCancel]
+      properties:
+        id: { type: string, format: uuid }
+        eventId: { type: [string, 'null'], format: uuid }
+        originalEventId: { type: string, format: uuid }
+        event:
+          type: object
+          description: Immutable details captured at booking time.
+          properties:
+            eventCode: { type: string }
+            name: { type: string }
+            venue: { type: string }
+            category: { type: string }
+            dateTime: { type: string, format: date-time }
+        currentEvent: { type: [object, 'null'], description: 'Current details, or null after deletion.' }
+        eventRemoved: { type: boolean }
+        detailsChanged: { type: boolean }
+        tickets: { type: integer, minimum: 1 }
+        ticketPrice: { type: number }
+        totalPrice: { type: number }
+        currency: { type: string, const: INR }
+        status: { type: string, enum: [confirmed, cancelled] }
+        bookedAt: { type: string, format: date-time }
+        cancelledAt: { type: [string, 'null'], format: date-time }
+        cancellationReason: { type: [string, 'null'], enum: [user, event_cancelled, 'null'] }
+        canCancel: { type: boolean }
+    PageMeta:
+      type: object
+      required: [page, pageSize, total]
+      properties:
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+  responses:
+    SingleEvent:
+      description: Event response
+      content: { application/json: { schema: { type: object, properties: { event: { $ref: '#/components/schemas/Event' } } } } }
+    EventPage:
+      description: Events and pagination
+      content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Event' } }, meta: { $ref: '#/components/schemas/PageMeta' } } } } }
+    BadRequest:
+      description: Invalid input or unknown fields or query parameters.
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Unauthorized:
+      description: Missing, expired, or invalid bearer token.
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Forbidden:
+      description: Admin role required.
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    NotFound:
+      description: Record not found or booking belongs to another user.
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Conflict:
+      description: Duplicate code or email, insufficient seats, or event lifecycle conflict.
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  parameters:
+    eventId: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    view: { name: view, in: query, schema: { type: string, enum: [upcoming, past, cancelled] }, description: 'Cancelled view requires an admin token.' }
+    page: { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+    pageSize: { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+paths:
+  /health/live:
+    get:
+      security: []
+      summary: Liveness probe
+      responses: { '200': { description: API process is live } }
+  /health/ready:
+    get:
+      security: []
+      summary: PostgreSQL readiness probe
+      responses: { '200': { description: Database is reachable }, '500': { description: Database is unavailable } }
+  /api/auth/register:
+    post:
+      security: []
+      summary: Register a standard user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name, email, password]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 100 }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8, maxLength: 128 }
+      responses:
+        '201': { description: Created user, content: { application/json: { schema: { type: object, properties: { user: { $ref: '#/components/schemas/User' } } } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/auth/login:
+    post:
+      security: []
+      summary: Sign in and receive a one-hour JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200': { description: Token and user, content: { application/json: { schema: { type: object, properties: { token: { type: string }, user: { $ref: '#/components/schemas/User' } } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/auth/me:
+    get:
+      summary: Read the current user
+      responses:
+        '200': { description: Current user, content: { application/json: { schema: { type: object, properties: { user: { $ref: '#/components/schemas/User' } } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/events:
+    get:
+      summary: List upcoming events by default
+      parameters: [{ $ref: '#/components/parameters/view' }, { $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/pageSize' }]
+      responses:
+        '200': { $ref: '#/components/responses/EventPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      summary: Create a future event (admin)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EventInput' } } } }
+      responses:
+        '201': { $ref: '#/components/responses/SingleEvent' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/events/search:
+    get:
+      summary: Search and filter events
+      description: 'Combines filters. Text uses escaped case-insensitive substring matching. A date range without view spans past and future scheduled events.'
+      parameters:
+        - { $ref: '#/components/parameters/view' }
+        - { $ref: '#/components/parameters/page' }
+        - { $ref: '#/components/parameters/pageSize' }
+        - { name: name, in: query, schema: { type: string } }
+        - { name: venue, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string, enum: [concert, conference, sports, theatre, other] } }
+        - { name: from, in: query, schema: { type: string }, description: 'ISO date-time or YYYY-MM-DD. Bare dates use UTC midnight.' }
+        - { name: to, in: query, schema: { type: string }, description: 'ISO date-time or YYYY-MM-DD. Bare dates include the whole UTC day.' }
+        - { name: minPrice, in: query, schema: { type: string, pattern: '^\d+(\.\d{1,2})?$' } }
+        - { name: maxPrice, in: query, schema: { type: string, pattern: '^\d+(\.\d{1,2})?$' } }
+      responses:
+        '200': { $ref: '#/components/responses/EventPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/events/{id}:
+    parameters: [{ $ref: '#/components/parameters/eventId' }]
+    get:
+      summary: Get one event
+      responses: { '200': { $ref: '#/components/responses/SingleEvent' }, '404': { $ref: '#/components/responses/NotFound' } }
+    put:
+      summary: Replace mutable details of a future event (admin)
+      description: 'Known read-only response fields are ignored; mismatched seat fields produce a warning. Unknown fields are rejected.'
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EventUpdateInput' } } } }
+      responses:
+        '200': { description: 'Event and warnings', content: { application/json: { schema: { type: object, properties: { event: { $ref: '#/components/schemas/Event' }, warnings: { type: array, items: { type: string } } } } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      summary: Delete an event without confirmed bookings (admin)
+      responses:
+        '200': { description: Deleted, content: { application/json: { schema: { type: object, properties: { deleted: { type: boolean }, id: { type: string, format: uuid } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/events/{id}/add-seats:
+    parameters: [{ $ref: '#/components/parameters/eventId' }]
+    post:
+      summary: Increase total and available seats (admin)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [seats], properties: { seats: { type: integer, minimum: 1 } } } } } }
+      responses: { '200': { $ref: '#/components/responses/SingleEvent' }, '409': { $ref: '#/components/responses/Conflict' } }
+  /api/events/{id}/cancel:
+    parameters: [{ $ref: '#/components/parameters/eventId' }]
+    post:
+      summary: Cancel a future event and its confirmed bookings (admin)
+      responses:
+        '200': { description: Cancelled event and cancelledBookings count }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/events/{id}/book:
+    parameters: [{ $ref: '#/components/parameters/eventId' }]
+    post:
+      summary: Book whole-number tickets atomically
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [tickets], properties: { tickets: { type: integer, minimum: 1 } } } } } }
+      responses:
+        '201': { description: Booking and seatsRemaining, content: { application/json: { schema: { type: object, properties: { booking: { $ref: '#/components/schemas/Booking' }, seatsRemaining: { type: integer } } } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/bookings/me:
+    get:
+      summary: List the caller's bookings
+      parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/pageSize' }]
+      responses:
+        '200': { description: Bookings and pagination, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Booking' } }, meta: { $ref: '#/components/schemas/PageMeta' } } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/bookings/{id}/cancel:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      summary: Cancel an owned booking before event start
+      responses:
+        '200': { description: Updated booking and seatsRemaining }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+# Shared path parameters and success envelopes are kept here for a compact reference.
+x-note: 'All /api/events and /api/bookings endpoints require a bearer token; write operations also check role as documented.'
