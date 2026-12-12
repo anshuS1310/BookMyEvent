@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createApp } from './app.js';
+import { createApp } from './create-app.js';
 import { getEnvironment } from './config/env.js';
 import { createPool } from './db/pool.js';
 

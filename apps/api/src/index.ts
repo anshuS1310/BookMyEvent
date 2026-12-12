@@ -1,5 +1,5 @@
 import { attachDatabasePool } from '@vercel/functions';
-import { createApp } from './app.js';
+import { createApp } from './create-app.js';
 import { getEnvironment } from './config/env.js';
 import { createPool } from './db/pool.js';
 

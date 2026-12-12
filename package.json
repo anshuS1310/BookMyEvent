@@ -2,6 +2,7 @@
   "name": "evc-event-counter",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@11.17.0",
   "engines": {
     "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
