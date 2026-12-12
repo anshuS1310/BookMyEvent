@@ -1,14 +1,12 @@
-import { attachDatabasePool } from '@vercel/functions';
 import { createApp } from './create-app.js';
 import { getEnvironment } from './config/env.js';
 import { createPool } from './db/pool.js';
 
 const environment = getEnvironment();
 
-// A Vercel deployment can run many function instances at once. Keep each
-// instance's pool small and use the database provider's pooled URL at runtime.
+// Vercel can run many instances at once. Keep each pool small and use Neon's
+// pooled URL; node-postgres closes idle clients after its idle timeout.
 const pool = createPool(environment.DATABASE_URL, 2);
-attachDatabasePool(pool);
 
 export default createApp({
   pool,
