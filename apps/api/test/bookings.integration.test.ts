@@ -1,7 +1,7 @@
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import { beforeAll, beforeEach, afterAll, describe, expect, it } from 'vitest';
-import { createApp } from '../src/create-app.js';
+import { createApp } from '../src/create-app.mjs';
 import { createTestDatabase } from './support/database.js';
 
 const secret = 'test-secret-at-least-thirty-two-characters-long';

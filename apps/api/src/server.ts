@@ -1,9 +1,9 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createApp } from './create-app.js';
-import { getEnvironment } from './config/env.js';
-import { createPool } from './db/pool.js';
+import { createApp } from './create-app.mjs';
+import { getEnvironment } from './config/env.mjs';
+import { createPool } from './db/pool.mjs';
 
 const environment = getEnvironment();
 const staticDir = environment.NODE_ENV === 'production'

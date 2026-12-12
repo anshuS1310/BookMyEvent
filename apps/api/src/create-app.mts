@@ -6,11 +6,11 @@ import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import type { Pool } from 'pg';
 import { z, ZodError } from 'zod';
-import { ApiError } from './http/errors.js';
-import { AuthRepository, type PublicUser } from './modules/auth/auth.repository.js';
-import { AuthService } from './modules/auth/auth.service.js';
-import { registerBookingRoutes } from './modules/bookings/bookings.routes.js';
-import { registerEventRoutes } from './modules/events/events.routes.js';
+import { ApiError } from './http/errors.mjs';
+import { AuthRepository, type PublicUser } from './modules/auth/auth.repository.mjs';
+import { AuthService } from './modules/auth/auth.service.mjs';
+import { registerBookingRoutes } from './modules/bookings/bookings.routes.mjs';
+import { registerEventRoutes } from './modules/events/events.routes.mjs';
 
 export interface AppOptions {
   pool: Pool;

@@ -1,8 +1,8 @@
 import type { Express, RequestHandler } from 'express';
 import type { Pool } from 'pg';
 import { z } from 'zod';
-import type { PublicUser } from '../auth/auth.repository.js';
-import { BookingRepository } from './bookings.repository.js';
+import type { PublicUser } from '../auth/auth.repository.mjs';
+import { BookingRepository } from './bookings.repository.mjs';
 
 const uuid = z.uuid();
 const bookSchema = z.strictObject({ tickets: z.number().int().min(1).max(1_000_000) });

@@ -1,7 +1,7 @@
 import { Algorithm, hash, verify } from '@node-rs/argon2';
 import jwt, { type JwtPayload } from 'jsonwebtoken';
-import { ApiError, isUniqueViolation } from '../../http/errors.js';
-import { AuthRepository, publicUser, type PublicUser } from './auth.repository.js';
+import { ApiError, isUniqueViolation } from '../../http/errors.mjs';
+import { AuthRepository, publicUser, type PublicUser } from './auth.repository.mjs';
 
 const hashOptions = { algorithm: Algorithm.Argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 };
 const dummyHash = hash('no-such-user-password', hashOptions);

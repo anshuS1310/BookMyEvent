@@ -1,6 +1,6 @@
 import { Algorithm, hash } from '@node-rs/argon2';
-import { getEnvironment } from '../src/config/env.js';
-import { createPool } from '../src/db/pool.js';
+import { getEnvironment } from '../src/config/env.mjs';
+import { createPool } from '../src/db/pool.mjs';
 
 const environment = getEnvironment();
 const name = process.env.ADMIN_NAME?.trim();

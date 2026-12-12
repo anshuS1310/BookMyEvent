@@ -1,10 +1,10 @@
 import type { Express, RequestHandler } from 'express';
 import type { Pool } from 'pg';
 import { z } from 'zod';
-import { parsePriceMinor } from '../../domain/money.js';
-import { parseApiDateTime, parseSearchBoundary } from '../../domain/time.js';
-import { ApiError } from '../../http/errors.js';
-import { EventRepository, type EventFilter, type EventInput } from './events.repository.js';
+import { parsePriceMinor } from '../../domain/money.mjs';
+import { parseApiDateTime, parseSearchBoundary } from '../../domain/time.mjs';
+import { ApiError } from '../../http/errors.mjs';
+import { EventRepository, type EventFilter, type EventInput } from './events.repository.mjs';
 
 const category = z.enum(['concert', 'conference', 'sports', 'theatre', 'other']);
 const eventCode = z.string().trim().toUpperCase().regex(/^[A-Z0-9][A-Z0-9-]{2,31}$/);

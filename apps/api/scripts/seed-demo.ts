@@ -1,6 +1,6 @@
 import { Algorithm, hash } from '@node-rs/argon2';
-import { getEnvironment } from '../src/config/env.js';
-import { createPool, inTransaction } from '../src/db/pool.js';
+import { getEnvironment } from '../src/config/env.mjs';
+import { createPool, inTransaction } from '../src/db/pool.mjs';
 
 const environment = getEnvironment();
 if (environment.NODE_ENV === 'production') {

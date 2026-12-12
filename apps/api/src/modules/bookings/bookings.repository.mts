@@ -1,7 +1,7 @@
 import type { Pool } from 'pg';
-import { inTransaction } from '../../db/pool.js';
-import { decimalAmount, parseDatabaseMinor } from '../../domain/money.js';
-import { ApiError } from '../../http/errors.js';
+import { inTransaction } from '../../db/pool.mjs';
+import { decimalAmount, parseDatabaseMinor } from '../../domain/money.mjs';
+import { ApiError } from '../../http/errors.mjs';
 
 interface ReservedEvent {
   id: string;

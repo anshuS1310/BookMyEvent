@@ -1,7 +1,7 @@
 import type { Pool, PoolClient } from 'pg';
-import { inTransaction } from '../../db/pool.js';
-import { ApiError, isUniqueViolation } from '../../http/errors.js';
-import { decimalAmount, parseDatabaseMinor } from '../../domain/money.js';
+import { inTransaction } from '../../db/pool.mjs';
+import { ApiError, isUniqueViolation } from '../../http/errors.mjs';
+import { decimalAmount, parseDatabaseMinor } from '../../domain/money.mjs';
 
 export type Category = 'concert' | 'conference' | 'sports' | 'theatre' | 'other';
 export type EventStatus = 'scheduled' | 'cancelled';

@@ -1,4 +1,4 @@
-import { ApiError } from '../http/errors.js';
+import { ApiError } from '../http/errors.mjs';
 
 const maxPriceMinor = 100_000_000;
 const centTolerance = 0.000001;

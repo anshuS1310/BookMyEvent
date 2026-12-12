@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { decimalAmount, parseDatabaseMinor, parsePriceMinor } from '../src/domain/money.js';
-import { parseApiDateTime, parseSearchBoundary } from '../src/domain/time.js';
+import { decimalAmount, parseDatabaseMinor, parsePriceMinor } from '../src/domain/money.mjs';
+import { parseApiDateTime, parseSearchBoundary } from '../src/domain/time.mjs';
 
 describe('price parsing', () => {
   it.each([

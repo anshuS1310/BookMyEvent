@@ -1,7 +1,7 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runner } from 'node-pg-migrate';
-import { getEnvironment } from '../src/config/env.js';
+import { getEnvironment } from '../src/config/env.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const environment = getEnvironment();

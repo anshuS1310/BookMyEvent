@@ -2,8 +2,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runner } from 'node-pg-migrate';
 import { Pool } from 'pg';
-import { getEnvironment } from '../../src/config/env.js';
-import { createPool } from '../../src/db/pool.js';
+import { getEnvironment } from '../../src/config/env.mjs';
+import { createPool } from '../../src/db/pool.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
