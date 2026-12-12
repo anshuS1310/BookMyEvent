@@ -6,12 +6,12 @@ import { getEnvironment } from './config/env.mjs';
 import { createPool } from './db/pool.mjs';
 
 const environment = getEnvironment();
-const staticDir = environment.NODE_ENV === 'production'
+const staticDirCandidate = environment.NODE_ENV === 'production'
   ? fileURLToPath(new URL('../../web/dist/', import.meta.url))
   : undefined;
-if (staticDir && !existsSync(join(staticDir, 'index.html'))) {
-  throw new Error('The frontend build is missing. Run pnpm build before starting the production server.');
-}
+const staticDir = staticDirCandidate && existsSync(join(staticDirCandidate, 'index.html'))
+  ? staticDirCandidate
+  : undefined;
 const pool = createPool(environment.DATABASE_URL);
 const app = createApp({
   pool,

@@ -11,9 +11,9 @@
       ]
     },
     "api": {
-      "root": "apps/api/",
-      "framework": "express",
-      "entrypoint": "src/index.mts"
+      "root": ".",
+      "runtime": "container",
+      "entrypoint": "Dockerfile"
     }
   },
   "rewrites": [
