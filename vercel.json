@@ -13,7 +13,7 @@
     "api": {
       "root": "apps/api/",
       "framework": "express",
-      "entrypoint": "dist/index.mjs"
+      "entrypoint": "src/index.mts"
     }
   },
   "rewrites": [
